@@ -997,13 +997,14 @@ function getNextHoliday(now) {
 
   if (holidayDates.length) {
     const nextDate = new Date(`${holidayDates[0]}T00:00:00`);
-    const days = Math.ceil((nextDate - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-    return `${days} 天`;
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.round((nextDate - today) / 86400000) - 1;
+    return `${Math.max(0, days)} 天`;
   }
 
   const day = now.getDay();
   if (day === 6 || day === 0) return "周末快乐";
-  return `${6 - day} 天`;
+  return `${Math.max(0, 5 - day)} 天`;
 }
 
 function getMonthWorkStats(now) {
@@ -1126,7 +1127,7 @@ function update() {
 
   const monthTotal = monthStats.completedWorkSeconds * secondSalary;
   $("monthSalary").textContent = money(monthTotal);
-  $("monthDesc").textContent = `本月共 ${monthStats.workdayCount} 个工作日，按实际有效工时计算；已完成 ${monthStats.completedDays} 个完整工作日，今日实时收入 ${money(todaySalary)}。`;
+  $("monthDesc").textContent = `本月共 ${monthStats.workdayCount} 个工作日，按实际有效工时计算；已完成 ${monthStats.completedDays} 个完整工作日。`;
   $("hourSalary").textContent = money(hourSalary, 3);
   $("daySalary").textContent = money(dailySalary, 3);
   $("weekend").textContent = getNextHoliday(now);
