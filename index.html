@@ -976,7 +976,7 @@ function formatDuration(seconds) {
   return `${h}小时${m}分${s}秒`;
 }
 
-function money(value, digits = 2) {
+function money(value, digits = 3) {
   return "¥" + Number(value || 0).toLocaleString("zh-CN", {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits
@@ -1116,7 +1116,7 @@ function update() {
   statusEl.classList.toggle("rest", !workingDay || status === "午休中");
   $("countdown").innerHTML = countdown;
   $("todaySalary").textContent = money(todaySalary);
-  $("speed").textContent = `当前赚钱速度 ${money(secondSalary, 2)} / 秒`;
+  $("speed").textContent = `当前赚钱速度 ${money(secondSalary, 3)} / 秒`;
   $("encourage").textContent = encourage;
 
   const progress = totalSeconds > 0 ? Math.min(100, earnedSeconds / totalSeconds * 100) : 0;
@@ -1127,8 +1127,8 @@ function update() {
   const monthTotal = monthStats.completedWorkSeconds * secondSalary;
   $("monthSalary").textContent = money(monthTotal);
   $("monthDesc").textContent = `本月共 ${monthStats.workdayCount} 个工作日，按实际有效工时计算；已完成 ${monthStats.completedDays} 个完整工作日，今日实时收入 ${money(todaySalary)}。`;
-  $("hourSalary").textContent = money(hourSalary, 2);
-  $("daySalary").textContent = money(dailySalary, 2);
+  $("hourSalary").textContent = money(hourSalary, 3);
+  $("daySalary").textContent = money(dailySalary, 3);
   $("weekend").textContent = getNextHoliday(now);
 }
 
