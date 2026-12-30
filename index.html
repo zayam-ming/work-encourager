@@ -4,532 +4,899 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>上班鼓励器 · 每一秒都在赚钱</title>
-
 <style>
-:root{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#233c35;background:#f6f8f4}*{box-sizing:border-box}body{margin:0;padding:36px 16px;background:radial-gradient(ellipse at 10% 0%,#e4f5e9 0,transparent 40%),#f6f8f4;min-height:100vh}.container{max-width:510px;margin:auto}.card{background:#fff;border:1px solid #e9f0e9;border-radius:30px;padding:32px;box-shadow:0 22px 70px #294e3210}.header,.month-row,.progress-title,.footer-row{display:flex;justify-content:space-between;align-items:center}.header{margin-bottom:28px}.logo{font-size:21px;font-weight:800;letter-spacing:-.6px}.settings-btn{border:1px solid #e2eee5;background:#f5faf6;color:#416b55;border-radius:13px;padding:10px 15px;font-weight:650;cursor:pointer}.date{color:#8c9b92;font-size:13px;margin-bottom:14px}.status{display:inline-flex;align-items:center;background:#eaf8ef;color:#248456;border-radius:999px;padding:9px 17px;font-size:16px;font-weight:750}.status:before{content:"";width:8px;height:8px;border-radius:50%;background:#36b97b;margin-right:9px;box-shadow:0 0 0 4px #36b97b20}.countdown{font-size:15px;color:#657b6c;margin-top:18px;line-height:1.7}.countdown strong{color:#254a38}.salary-label{margin-top:38px;font-size:14px;font-weight:650;color:#7d9283}.salary{font-size:clamp(38px,9vw,54px);font-weight:850;letter-spacing:-2px;color:#ef8752;margin-top:7px;font-variant-numeric:tabular-nums;white-space:nowrap}.speed{color:#93a397;font-size:12px;margin-top:8px}.encourage{margin-top:27px;background:linear-gradient(110deg,#eff9f1,#fff9ef);border:1px solid #e8f2e8;padding:17px 18px;border-radius:17px;color:#597761;font-size:14px;line-height:1.7}.progress-title{margin-top:32px;color:#61796a;font-size:14px;font-weight:650}.progress-title span:last-child{color:#278f60;font-weight:800}.progress-bar{height:12px;background:#e9f3ec;border-radius:20px;overflow:hidden;margin-top:13px}.progress-inner{height:100%;width:0;background:linear-gradient(90deg,#7cd7a0,#2cae7a);border-radius:20px;transition:width .4s}.work-hours{font-size:12px;color:#98a69a;margin-top:11px}.month-card{margin-top:32px;padding:24px;background:#f5faf6;border-radius:20px}.month-title{font-size:14px;color:#708d79;font-weight:700}.month-money{font-size:27px;font-weight:850;color:#27865a;font-variant-numeric:tabular-nums}.month-desc{font-size:12px;line-height:1.7;color:#91a497;margin-top:9px}.footer{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.footer-row{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;background:#fafbf8;border:1px solid #edf2eb;border-radius:16px;padding:16px;color:#8a9a8e;font-size:12px;min-height:83px}.footer-row strong{color:#294e39;font-size:18px}.footer-row:last-child{grid-column:1/-1;flex-direction:row;justify-content:space-between;min-height:60px}.modal{display:none;position:fixed;inset:0;background:#152d2299;align-items:center;justify-content:center;z-index:100;padding:16px;backdrop-filter:blur(5px)}.modal-content{width:100%;max-width:430px;max-height:88vh;overflow:auto;background:#fff;border-radius:25px;padding:28px;box-shadow:0 30px 80px #0002}.modal-content h3{margin:0 0 23px;font-size:21px}.form-item{margin-bottom:16px}.form-item label{display:block;font-size:13px;color:#5c7664;font-weight:650;margin-bottom:8px}.form-item input,.form-item textarea{width:100%;padding:12px;border:1px solid #dfe9e1;border-radius:12px;font:inherit;color:#2b4937;background:#fbfdfb;outline:none}.form-item input:focus,.form-item textarea:focus{border-color:#47b881}.form-item textarea{min-height:75px;resize:vertical}.save-btn,.close-btn{width:100%;padding:14px;border:0;border-radius:13px;cursor:pointer;font-size:15px;font-weight:700}.save-btn{background:#2eaa73;color:white;margin-top:8px}.close-btn{background:#f2f6f2;color:#66796c;margin-top:10px}@media(max-width:480px){body{padding:16px 12px}.card{padding:23px 20px;border-radius:25px}.logo{font-size:19px}.salary{letter-spacing:-1.5px}.month-card{padding:19px}.month-money{font-size:24px}}
+  :root {
+    --paper: #f4efe5;
+    --paper-2: #fbf7ee;
+    --ink: #2d2a24;
+    --muted: #81786a;
+    --faint: #a89e8e;
+    --line: #ddd3c2;
+    --green: #426b50;
+    --green-soft: #dfe9d8;
+    --orange: #d87545;
+    --orange-soft: #f5ddca;
+    --yellow: #e9bd5f;
+    --shadow: 0 18px 45px rgba(76, 61, 38, .12);
+    --radius: 24px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 42px 16px 54px;
+    color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", ui-rounded, system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 8% 0%, rgba(233,189,95,.22), transparent 30rem),
+      radial-gradient(circle at 95% 18%, rgba(66,107,80,.14), transparent 28rem),
+      var(--paper);
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .38;
+    background-image:
+      radial-gradient(rgba(80,66,45,.16) .55px, transparent .55px);
+    background-size: 18px 18px;
+  }
+
+  .app {
+    position: relative;
+    width: min(540px, 100%);
+    margin: 0 auto;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--ink);
+    border-radius: 15px;
+    background: var(--yellow);
+    box-shadow: 4px 4px 0 var(--ink);
+    font-size: 22px;
+    transform: rotate(-3deg);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 21px;
+    letter-spacing: -.04em;
+  }
+
+  .brand p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .settings-btn {
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    padding: 10px 15px;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--paper-2);
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+
+  .settings-btn:hover {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .paper-card {
+    position: relative;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius);
+    background: var(--paper-2);
+    box-shadow: 8px 8px 0 rgba(45,42,36,.92);
+  }
+
+  .hero {
+    padding: 28px 26px 25px;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: "¥";
+    position: absolute;
+    right: -22px;
+    bottom: -58px;
+    color: rgba(216,117,69,.08);
+    font-family: Georgia, serif;
+    font-size: 210px;
+    font-weight: 900;
+    line-height: 1;
+    transform: rotate(-12deg);
+    pointer-events: none;
+  }
+
+  .hero-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .date {
+    color: var(--muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border: 1.5px solid var(--green);
+    border-radius: 999px;
+    color: var(--green);
+    background: var(--green-soft);
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+
+  .status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  .status.rest {
+    color: #9a5a24;
+    border-color: #c9823d;
+    background: #f7e6c9;
+  }
+
+  .status.rest::before { background: #c9823d; }
+
+  .countdown {
+    position: relative;
+    z-index: 1;
+    margin: 18px 0 25px;
+    color: #655d50;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .countdown strong { color: var(--ink); }
+
+  .salary-label {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 8px;
+    color: var(--green);
+    background: var(--green-soft);
+    font-size: 13px;
+    font-weight: 900;
+    transform: rotate(-1deg);
+  }
+
+  .salary {
+    position: relative;
+    z-index: 1;
+    margin: 10px 0 5px;
+    color: var(--orange);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(46px, 12vw, 68px);
+    font-weight: 900;
+    letter-spacing: -.055em;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .speed {
+    position: relative;
+    z-index: 1;
+    color: var(--faint);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .encourage {
+    position: relative;
+    z-index: 1;
+    margin-top: 22px;
+    padding: 15px 16px;
+    border: 1.5px dashed #c8b99f;
+    border-radius: 15px;
+    color: #6f5d45;
+    background: #fff8e9;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .progress-block {
+    position: relative;
+    z-index: 1;
+    margin-top: 24px;
+  }
+
+  .progress-title {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #655d50;
+    font-size: 13px;
+    font-weight: 900;
+  }
+
+  .progress-title strong {
+    color: var(--green);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-track {
+    height: 13px;
+    margin-top: 11px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: #eee5d5;
+    overflow: hidden;
+  }
+
+  .progress-inner {
+    width: 0;
+    height: 100%;
+    border-right: 1.5px solid var(--ink);
+    border-radius: inherit;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--green) 0 9px,
+      #5d8468 9px 18px
+    );
+    transition: width .35s ease;
+  }
+
+  .work-hours {
+    margin-top: 10px;
+    color: var(--faint);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .month-card {
+    margin-top: 18px;
+    padding: 22px;
+    background: #eef2e5;
+  }
+
+  .month-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .month-title {
+    color: #5e6b58;
+    font-size: 13px;
+    font-weight: 900;
+  }
+
+  .month-money {
+    color: var(--green);
+    font-family: Georgia, serif;
+    font-size: clamp(25px, 7vw, 32px);
+    font-weight: 900;
+    letter-spacing: -.035em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .month-desc {
+    margin: 10px 0 0;
+    color: #7b8474;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .stat {
+    padding: 16px 14px;
+    border: 1.5px solid var(--ink);
+    border-radius: 17px;
+    background: var(--paper-2);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .stat-label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .stat-value {
+    display: block;
+    margin-top: 9px;
+    color: var(--ink);
+    font-size: clamp(15px, 4.2vw, 19px);
+    font-weight: 950;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .stat:nth-child(1) .stat-value { color: var(--green); }
+  .stat:nth-child(2) .stat-value { color: var(--orange); }
+  .stat:nth-child(3) .stat-value { color: #7b5a22; }
+
+  .footer-note {
+    margin: 18px 4px 0;
+    color: #9a8f7d;
+    font-size: 11px;
+    line-height: 1.7;
+    text-align: center;
+  }
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(45,42,36,.48);
+    backdrop-filter: blur(5px);
+  }
+
+  .modal.open { display: flex; }
+
+  .modal-content {
+    width: min(460px, 100%);
+    max-height: 88vh;
+    overflow: auto;
+    padding: 26px;
+    border: 1.5px solid var(--ink);
+    border-radius: 24px;
+    background: var(--paper-2);
+    box-shadow: 10px 10px 0 rgba(45,42,36,.9);
+  }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .modal-head h3 {
+    margin: 0;
+    font-size: 21px;
+    letter-spacing: -.03em;
+  }
+
+  .modal-head p {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .close-icon {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    color: var(--ink);
+    font-size: 18px;
+    cursor: pointer;
+    background: #fff;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .form-item { margin-bottom: 14px; }
+  .form-item.full { grid-column: 1 / -1; }
+
+  .form-item label {
+    display: block;
+    margin-bottom: 8px;
+    color: #5f574a;
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  .form-item input,
+  .form-item textarea {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1.5px solid #cfc3af;
+    border-radius: 13px;
+    outline: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    background: #fffdf8;
+  }
+
+  .form-item textarea {
+    min-height: 82px;
+    resize: vertical;
+    line-height: 1.6;
+  }
+
+  .form-item input:focus,
+  .form-item textarea:focus {
+    border-color: var(--green);
+    box-shadow: 3px 3px 0 rgba(66,107,80,.18);
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+    margin-top: 18px;
+  }
+
+  .save-btn,
+  .close-btn {
+    padding: 14px;
+    border: 1.5px solid var(--ink);
+    border-radius: 14px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 950;
+    cursor: pointer;
+  }
+
+  .save-btn {
+    color: #fff;
+    background: var(--green);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .close-btn {
+    color: var(--ink);
+    background: #fff;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .save-btn:active,
+  .close-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  @media (max-width: 520px) {
+    body { padding: 24px 12px 36px; }
+    .brand-icon { width: 40px; height: 40px; }
+    .brand h1 { font-size: 18px; }
+    .brand p { display: none; }
+    .hero { padding: 23px 19px; }
+    .hero-top { align-items: flex-start; }
+    .date { max-width: 58%; line-height: 1.5; }
+    .salary { font-size: clamp(40px, 12.5vw, 54px); }
+    .month-card { padding: 19px; }
+    .stats { grid-template-columns: 1fr; }
+    .stat { display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 16px;
+    }
+    .stat-value { margin-top: 0; }
+    .form-grid { grid-template-columns: 1fr; }
+    .modal-content { padding: 22px; }
+  }
 </style>
 </head>
-
 <body>
-
-<div class="container">
-    <div class="card">
-
-        <div class="header">
-            <div class="logo">💰 上班鼓励器</div>
-            <button class="settings-btn" onclick="openSettings()">
-                ⚙ 设置
-            </button>
-        </div>
-
-        <div class="date" id="date"></div>
-
-        <div class="status" id="status">
-            正在计算...
-        </div>
-
-        <div class="countdown" id="countdown"></div>
-
-        <div class="salary-label">
-            今日已赚
-        </div>
-
-        <div class="salary" id="todaySalary">
-            ¥0.0000
-        </div>
-
-        <div class="speed" id="speed"></div>
-
-        <div class="encourage" id="encourage"></div>
-
-        <div class="progress-title">
-            <span>今日工作进度</span>
-            <span id="progressText">0%</span>
-        </div>
-
-        <div class="progress-bar">
-            <div class="progress-inner" id="progressBar"></div>
-        </div>
-
-        <div class="work-hours" id="workHours"></div>
-
-        <div class="month-card">
-
-            <div class="month-row">
-                <span class="month-title">本月累计</span>
-                <span class="month-money" id="monthSalary">
-                    ¥0.0000
-                </span>
-            </div>
-
-            <div class="month-desc" id="monthDesc"></div>
-
-        </div>
-
-        <div class="footer">
-
-            <div class="footer-row">
-                <span>每小时收入</span>
-                <strong id="hourSalary"></strong>
-            </div>
-
-            <div class="footer-row">
-                <span>每日满勤收入</span>
-                <strong id="daySalary"></strong>
-            </div>
-
-            <div class="footer-row">
-                <span>距离周末</span>
-                <strong id="weekend"></strong>
-            </div>
-
-        </div>
-
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">¥</div>
+      <div>
+        <h1>上班鼓励器</h1>
+        <p>把时间，一笔一笔记成收入</p>
+      </div>
     </div>
+    <button class="settings-btn" onclick="openSettings()">⚙ 设置</button>
+  </header>
+
+  <main>
+    <section class="paper-card hero">
+      <div class="hero-top">
+        <div class="date" id="date"></div>
+        <div class="status" id="status">正在计算...</div>
+      </div>
+
+      <div class="countdown" id="countdown"></div>
+
+      <div class="salary-label">今日已赚</div>
+      <div class="salary" id="todaySalary">¥0.0000</div>
+      <div class="speed" id="speed"></div>
+
+      <div class="encourage" id="encourage"></div>
+
+      <div class="progress-block">
+        <div class="progress-title">
+          <span>今日工作进度</span>
+          <strong id="progressText">0%</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-inner" id="progressBar"></div>
+        </div>
+        <div class="work-hours" id="workHours"></div>
+      </div>
+    </section>
+
+    <section class="paper-card month-card">
+      <div class="month-row">
+        <span class="month-title">本月累计</span>
+        <span class="month-money" id="monthSalary">¥0.0000</span>
+      </div>
+      <p class="month-desc" id="monthDesc"></p>
+    </section>
+
+    <section class="stats">
+      <div class="stat">
+        <span class="stat-label">每小时收入</span>
+        <strong class="stat-value" id="hourSalary"></strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">每日满勤</span>
+        <strong class="stat-value" id="daySalary"></strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">距离周末</span>
+        <strong class="stat-value" id="weekend"></strong>
+      </div>
+    </section>
+
+    <p class="footer-note">数据只保存在当前浏览器。节假日、调休和工时可在设置中维护。</p>
+  </main>
 </div>
 
-<!-- 设置窗口 -->
-<div class="modal" id="settingsModal">
-
-    <div class="modal-content">
-
-        <h3>⚙ 工作设置</h3>
-
-        <div class="form-item">
-            <label>月工资（元）</label>
-            <input type="number" id="salaryInput" min="0">
-        </div>
-
-        <div class="form-item">
-            <label>月计薪天数</label>
-            <input type="number" id="daysInput" min="1" step="0.01">
-        </div>
-
-        <div class="form-item">
-            <label>上班时间</label>
-            <input type="time" id="startInput">
-        </div>
-
-        <div class="form-item">
-            <label>下班时间</label>
-            <input type="time" id="endInput">
-        </div>
-
-        <div class="form-item">
-            <label>午休开始</label>
-            <input type="time" id="lunchStartInput">
-        </div>
-
-        <div class="form-item">
-            <label>午休结束</label>
-            <input type="time" id="lunchEndInput">
-        </div>
-
-        <div class="form-item">
-            <label>法定节假日（每行一个 YYYY-MM-DD）</label>
-            <textarea id="holidaysInput"
-                placeholder="例如：2026-10-01"></textarea>
-        </div>
-
-        <div class="form-item">
-            <label>调休上班日期（每行一个 YYYY-MM-DD）</label>
-            <textarea id="workdaysInput"
-                placeholder="例如：2026-10-10"></textarea>
-        </div>
-
-        <button class="save-btn" onclick="saveSettings()">
-            保存设置
-        </button>
-
-        <button class="close-btn" onclick="closeSettings()">
-            取消
-        </button>
-
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal-content">
+    <div class="modal-head">
+      <div>
+        <h3 id="settingsTitle">工作设置</h3>
+        <p>设置工资、工时、午休和节假日，页面会按秒实时计算。</p>
+      </div>
+      <button class="close-icon" onclick="closeSettings()" aria-label="关闭设置">×</button>
     </div>
 
+    <div class="form-grid">
+      <div class="form-item">
+        <label for="salaryInput">月工资（元）</label>
+        <input type="number" id="salaryInput" min="0" step="0.01">
+      </div>
+      <div class="form-item">
+        <label for="daysInput">月计薪天数</label>
+        <input type="number" id="daysInput" min="1" step="0.01">
+      </div>
+      <div class="form-item">
+        <label for="startInput">上班时间</label>
+        <input type="time" id="startInput">
+      </div>
+      <div class="form-item">
+        <label for="endInput">下班时间</label>
+        <input type="time" id="endInput">
+      </div>
+      <div class="form-item">
+        <label for="lunchStartInput">午休开始</label>
+        <input type="time" id="lunchStartInput">
+      </div>
+      <div class="form-item">
+        <label for="lunchEndInput">午休结束</label>
+        <input type="time" id="lunchEndInput">
+      </div>
+      <div class="form-item full">
+        <label for="holidaysInput">法定节假日（每行一个 YYYY-MM-DD）</label>
+        <textarea id="holidaysInput" placeholder="例如：2026-10-01"></textarea>
+      </div>
+      <div class="form-item full">
+        <label for="workdaysInput">调休上班日期（每行一个 YYYY-MM-DD）</label>
+        <textarea id="workdaysInput" placeholder="例如：2026-10-10"></textarea>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="close-btn" onclick="closeSettings()">取消</button>
+      <button class="save-btn" onclick="saveSettings()">保存设置</button>
+    </div>
+  </div>
 </div>
 
 <script>
 const defaultConfig = {
-    monthlySalary: 7000,
-    salaryDays: 21.75,
-    start: "08:30",
-    end: "17:30",
-    lunchStart: "12:00",
-    lunchEnd: "13:00",
-    holidays: [],
-    extraWorkdays: []
+  monthlySalary: 7000,
+  salaryDays: 21.75,
+  start: "08:30",
+  end: "17:30",
+  lunchStart: "12:00",
+  lunchEnd: "13:00",
+  holidays: [],
+  extraWorkdays: []
 };
 
 let config;
 
 try {
-    config = {
-        ...defaultConfig,
-        ...JSON.parse(
-            localStorage.getItem("workEncouragerConfig") || "{}"
-        )
-    };
+  config = {
+    ...defaultConfig,
+    ...JSON.parse(localStorage.getItem("workEncouragerConfig") || "{}")
+  };
 } catch (e) {
-    config = { ...defaultConfig };
+  config = { ...defaultConfig };
 }
 
 const $ = id => document.getElementById(id);
 
 function timeToSeconds(time) {
-    const [h, m] = time.split(":").map(Number);
-    return h * 3600 + m * 60;
+  const [h, m] = time.split(":").map(Number);
+  return h * 3600 + m * 60;
 }
 
 function dateKey(date) {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, "0");
-    const d = String(date.getDate()).padStart(2, "0");
-
-    return `${y}-${m}-${d}`;
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
 function isWorkday(date) {
-    const key = dateKey(date);
-    const day = date.getDay();
-
-    // 调休上班优先
-    if (config.extraWorkdays.includes(key)) {
-        return true;
-    }
-
-    // 法定节假日
-    if (config.holidays.includes(key)) {
-        return false;
-    }
-
-    // 周六、周日
-    return day !== 0 && day !== 6;
+  const key = dateKey(date);
+  const day = date.getDay();
+  if (config.extraWorkdays.includes(key)) return true;
+  if (config.holidays.includes(key)) return false;
+  return day !== 0 && day !== 6;
 }
 
 function getWorkSeconds() {
-    const start = timeToSeconds(config.start);
-    const end = timeToSeconds(config.end);
-    const lunchStart = timeToSeconds(config.lunchStart);
-    const lunchEnd = timeToSeconds(config.lunchEnd);
-
-    const total = Math.max(0, end - start);
-
-    // 只扣除与工作时间重叠的午休部分
-    const overlapStart = Math.max(start, lunchStart);
-    const overlapEnd = Math.min(end, lunchEnd);
-
-    const lunch = Math.max(0, overlapEnd - overlapStart);
-
-    return Math.max(0, total - lunch);
+  const start = timeToSeconds(config.start);
+  const end = timeToSeconds(config.end);
+  const lunchStart = timeToSeconds(config.lunchStart);
+  const lunchEnd = timeToSeconds(config.lunchEnd);
+  const total = Math.max(0, end - start);
+  const overlapStart = Math.max(start, lunchStart);
+  const overlapEnd = Math.min(end, lunchEnd);
+  const lunch = Math.max(0, overlapEnd - overlapStart);
+  return Math.max(0, total - lunch);
 }
 
 function getEarnedSeconds(currentSeconds) {
-    const start = timeToSeconds(config.start);
-    const end = timeToSeconds(config.end);
-    const lunchStart = timeToSeconds(config.lunchStart);
-    const lunchEnd = timeToSeconds(config.lunchEnd);
-
-    const elapsed = Math.max(
-        0,
-        Math.min(currentSeconds, end) - start
-    );
-
-    const lunchElapsed = Math.max(
-        0,
-        Math.min(currentSeconds, end, lunchEnd) -
-        Math.max(start, lunchStart)
-    );
-
-    return Math.min(
-        getWorkSeconds(),
-        Math.max(0, elapsed - lunchElapsed)
-    );
+  const start = timeToSeconds(config.start);
+  const end = timeToSeconds(config.end);
+  const lunchStart = timeToSeconds(config.lunchStart);
+  const lunchEnd = timeToSeconds(config.lunchEnd);
+  const elapsed = Math.max(0, Math.min(currentSeconds, end) - start);
+  const lunchElapsed = Math.max(
+    0,
+    Math.min(currentSeconds, end, lunchEnd) - Math.max(start, lunchStart)
+  );
+  return Math.min(getWorkSeconds(), Math.max(0, elapsed - lunchElapsed));
 }
 
 function formatDuration(seconds) {
-    seconds = Math.max(0, Math.floor(seconds));
-
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-
-    return `${h}小时${m}分${s}秒`;
+  seconds = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  return `${h}小时${m}分${s}秒`;
 }
 
 function money(value, digits = 4) {
-    return "¥" + value.toFixed(digits);
+  return "¥" + value.toFixed(digits);
 }
 
 function getNextWeekend(now) {
-    const day = now.getDay();
-
-    if (day === 6 || day === 0) {
-        return "周末快乐";
-    }
-
-    return `还有 ${6 - day} 天`;
+  const day = now.getDay();
+  if (day === 6 || day === 0) return "周末快乐";
+  return `还有 ${6 - day} 天`;
 }
 
 function getMonthSalary(now, dailySalary, todaySalary) {
-    let completedDays = 0;
-
-    for (let day = 1; day < now.getDate(); day++) {
-        const date = new Date(
-            now.getFullYear(),
-            now.getMonth(),
-            day
-        );
-
-        if (isWorkday(date)) {
-            completedDays++;
-        }
-    }
-
-    return {
-        total: completedDays * dailySalary + todaySalary,
-        completedDays
-    };
+  let completedDays = 0;
+  for (let day = 1; day < now.getDate(); day++) {
+    const date = new Date(now.getFullYear(), now.getMonth(), day);
+    if (isWorkday(date)) completedDays++;
+  }
+  return {
+    total: completedDays * dailySalary + todaySalary,
+    completedDays
+  };
 }
 
 function update() {
-    const now = new Date();
+  const now = new Date();
+  const weekNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  $("date").textContent = `${dateKey(now)} ${weekNames[now.getDay()]} · ${now.toLocaleTimeString("zh-CN", { hour12: false })}`;
 
-    const weekNames = [
-        "周日", "周一", "周二", "周三",
-        "周四", "周五", "周六"
+  const currentSeconds =
+    now.getHours() * 3600 +
+    now.getMinutes() * 60 +
+    now.getSeconds() +
+    now.getMilliseconds() / 1000;
+
+  const start = timeToSeconds(config.start);
+  const end = timeToSeconds(config.end);
+  const lunchStart = timeToSeconds(config.lunchStart);
+  const lunchEnd = timeToSeconds(config.lunchEnd);
+
+  const dailySalary = Number(config.monthlySalary) / Number(config.salaryDays);
+  const totalSeconds = getWorkSeconds();
+  const secondSalary = totalSeconds > 0 ? dailySalary / totalSeconds : 0;
+  const hourSalary = secondSalary * 3600;
+  const workingDay = isWorkday(now);
+  const earnedSeconds = workingDay ? getEarnedSeconds(currentSeconds) : 0;
+  const todaySalary = earnedSeconds * secondSalary;
+
+  let status = "";
+  let countdown = "";
+  let encourage = "";
+
+  if (!workingDay) {
+    status = "休息中";
+    countdown = "今天不用上班，好好享受生活。";
+    encourage = "休息也是为了更好地赚钱。";
+  } else if (currentSeconds < start) {
+    status = "等待上班";
+    countdown = `距离上班还有 <strong>${formatDuration(start - currentSeconds)}</strong>`;
+    encourage = "新的一天，新的收入即将到账。";
+  } else if (currentSeconds >= lunchStart && currentSeconds < lunchEnd && lunchStart < end && lunchEnd > start) {
+    status = "午休中";
+    countdown = `距离午休结束还有 <strong>${formatDuration(lunchEnd - currentSeconds)}</strong>`;
+    encourage = "吃饱喝足，下午继续赚钱。";
+  } else if (currentSeconds >= end) {
+    status = "已下班";
+    countdown = "今日工资已全部入账。";
+    encourage = "辛苦一天，今天的工资已经赚到手了。";
+  } else {
+    status = "上班中";
+    countdown = `距离下班还有 <strong>${formatDuration(end - currentSeconds)}</strong>`;
+    const messages = [
+      "每坚持一秒，钱包就增加一点。",
+      "上班不是坐牢，是在持续收款。",
+      "工资正在到账，请保持工作状态。",
+      "再坚持一下，今天又能赚一笔。",
+      "你负责上班，计时器负责数钱。",
+      "距离财富自由，又近了一秒。",
+      "今天也是努力赚钱的一天。"
     ];
+    const index = Math.floor(Date.now() / 15000) % messages.length;
+    encourage = messages[index];
+  }
 
-    const dateString =
-        `${dateKey(now)} ${weekNames[now.getDay()]} ` +
-        now.toLocaleTimeString("zh-CN", {
-            hour12: false
-        });
+  const statusEl = $("status");
+  statusEl.textContent = status;
+  statusEl.classList.toggle("rest", !workingDay || status === "午休中");
+  $("countdown").innerHTML = countdown;
+  $("todaySalary").textContent = money(todaySalary);
+  $("speed").textContent = `当前赚钱速度 ${money(secondSalary, 6)} / 秒`;
+  $("encourage").textContent = encourage;
 
-    $("date").textContent = dateString;
+  const progress = totalSeconds > 0 ? Math.min(100, earnedSeconds / totalSeconds * 100) : 0;
+  $("progressText").textContent = `${progress.toFixed(1)}%`;
+  $("progressBar").style.width = `${progress}%`;
+  $("workHours").textContent = `已工作 ${(earnedSeconds / 3600).toFixed(2)} / ${(totalSeconds / 3600).toFixed(2)} 小时`;
 
-    const currentSeconds =
-        now.getHours() * 3600 +
-        now.getMinutes() * 60 +
-        now.getSeconds() +
-        now.getMilliseconds() / 1000;
-
-    const start = timeToSeconds(config.start);
-    const end = timeToSeconds(config.end);
-    const lunchStart = timeToSeconds(config.lunchStart);
-    const lunchEnd = timeToSeconds(config.lunchEnd);
-
-    const dailySalary =
-        Number(config.monthlySalary) /
-        Number(config.salaryDays);
-
-    const totalSeconds = getWorkSeconds();
-
-    const secondSalary =
-        totalSeconds > 0
-            ? dailySalary / totalSeconds
-            : 0;
-
-    const hourSalary = secondSalary * 3600;
-
-    const workingDay = isWorkday(now);
-
-    const earnedSeconds = workingDay
-        ? getEarnedSeconds(currentSeconds)
-        : 0;
-
-    const todaySalary = earnedSeconds * secondSalary;
-
-    let status = "";
-    let countdown = "";
-    let encourage = "";
-
-    if (!workingDay) {
-        status = "休息中";
-        countdown = "今天不用上班，好好享受生活。";
-        encourage = "休息也是为了更好地赚钱。";
-
-    } else if (currentSeconds < start) {
-        status = "等待上班";
-        countdown =
-            "距离上班还有 " +
-            formatDuration(start - currentSeconds);
-
-        encourage = "新的一天，新的收入即将到账。";
-
-    } else if (
-        currentSeconds >= lunchStart &&
-        currentSeconds < lunchEnd &&
-        lunchStart < end &&
-        lunchEnd > start
-    ) {
-        status = "午休中";
-        countdown =
-            "距离午休结束还有 " +
-            formatDuration(lunchEnd - currentSeconds);
-
-        encourage = "吃饱喝足，下午继续赚钱。";
-
-    } else if (currentSeconds >= end) {
-        status = "已下班";
-        countdown = "今日工资已全部入账。";
-        encourage = "辛苦一天，今天的工资已经赚到手了。";
-
-    } else {
-        status = "上班中";
-        countdown =
-            "距离下班还有 " +
-            formatDuration(end - currentSeconds);
-
-        const messages = [
-            "每坚持一秒，钱包就增加一点。",
-            "上班不是坐牢，是在持续收款。",
-            "工资正在到账，请保持工作状态。",
-            "再坚持一下，今天又能赚一笔。",
-            "你负责上班，计时器负责数钱。",
-            "距离财富自由，又近了一秒。",
-            "今天也是努力赚钱的一天。"
-        ];
-
-        const index =
-            Math.floor(Date.now() / 15000) % messages.length;
-
-        encourage = messages[index];
-    }
-
-    $("status").textContent = status;
-    $("countdown").textContent = countdown;
-    $("todaySalary").textContent = money(todaySalary);
-
-    $("speed").textContent =
-        "当前赚钱速度 " +
-        money(secondSalary, 6) +
-        " / 秒";
-
-    $("encourage").textContent = encourage;
-
-    const progress = totalSeconds > 0
-        ? Math.min(100, earnedSeconds / totalSeconds * 100)
-        : 0;
-
-    $("progressText").textContent =
-        progress.toFixed(1) + "%";
-
-    $("progressBar").style.width =
-        progress + "%";
-
-    $("workHours").textContent =
-        "已工作 " +
-        (earnedSeconds / 3600).toFixed(2) +
-        " / " +
-        (totalSeconds / 3600).toFixed(2) +
-        " 小时";
-
-    const month = getMonthSalary(
-        now,
-        dailySalary,
-        todaySalary
-    );
-
-    $("monthSalary").textContent = money(month.total);
-
-    $("monthDesc").textContent =
-        `本月已完成 ${month.completedDays} 个工作日，` +
-        `加上今日实时收入。`;
-
-    $("hourSalary").textContent =
-        money(hourSalary, 2);
-
-    $("daySalary").textContent =
-        money(dailySalary, 2);
-
-    $("weekend").textContent =
-        getNextWeekend(now);
+  const month = getMonthSalary(now, dailySalary, todaySalary);
+  $("monthSalary").textContent = money(month.total);
+  $("monthDesc").textContent = `本月已完成 ${month.completedDays} 个工作日，加上今日实时收入。`;
+  $("hourSalary").textContent = money(hourSalary, 2);
+  $("daySalary").textContent = money(dailySalary, 2);
+  $("weekend").textContent = getNextWeekend(now);
 }
 
 function openSettings() {
-    $("salaryInput").value = config.monthlySalary;
-    $("daysInput").value = config.salaryDays;
-    $("startInput").value = config.start;
-    $("endInput").value = config.end;
-    $("lunchStartInput").value = config.lunchStart;
-    $("lunchEndInput").value = config.lunchEnd;
-
-    $("holidaysInput").value =
-        config.holidays.join("\n");
-
-    $("workdaysInput").value =
-        config.extraWorkdays.join("\n");
-
-    $("settingsModal").style.display = "flex";
+  $("salaryInput").value = config.monthlySalary;
+  $("daysInput").value = config.salaryDays;
+  $("startInput").value = config.start;
+  $("endInput").value = config.end;
+  $("lunchStartInput").value = config.lunchStart;
+  $("lunchEndInput").value = config.lunchEnd;
+  $("holidaysInput").value = config.holidays.join("\n");
+  $("workdaysInput").value = config.extraWorkdays.join("\n");
+  $("settingsModal").classList.add("open");
 }
 
 function closeSettings() {
-    $("settingsModal").style.display = "none";
+  $("settingsModal").classList.remove("open");
 }
 
 function parseDates(value) {
-    return [...new Set(
-        value.split(/[\n,，]+/)
-            .map(item => item.trim())
-            .filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item))
-    )];
+  return [...new Set(
+    value.split(/[\n,，]+/)
+      .map(item => item.trim())
+      .filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item))
+  )];
 }
 
 function saveSettings() {
-    const monthlySalary = Number($("salaryInput").value);
-    const salaryDays = Number($("daysInput").value);
+  const monthlySalary = Number($("salaryInput").value);
+  const salaryDays = Number($("daysInput").value);
+  const start = $("startInput").value;
+  const end = $("endInput").value;
+  const lunchStart = $("lunchStartInput").value;
+  const lunchEnd = $("lunchEndInput").value;
 
-    const start = $("startInput").value;
-    const end = $("endInput").value;
-    const lunchStart = $("lunchStartInput").value;
-    const lunchEnd = $("lunchEndInput").value;
+  if (!Number.isFinite(monthlySalary) || monthlySalary < 0 || !Number.isFinite(salaryDays) || salaryDays <= 0) {
+    alert("请输入正确的工资和计薪天数");
+    return;
+  }
 
-    if (
-        !Number.isFinite(monthlySalary) ||
-        monthlySalary < 0 ||
-        !Number.isFinite(salaryDays) ||
-        salaryDays <= 0
-    ) {
-        alert("请输入正确的工资和计薪天数");
-        return;
-    }
+  if (!start || !end || !lunchStart || !lunchEnd || timeToSeconds(start) >= timeToSeconds(end) || timeToSeconds(lunchStart) >= timeToSeconds(lunchEnd)) {
+    alert("请检查上下班及午休时间");
+    return;
+  }
 
-    if (
-        !start || !end || !lunchStart || !lunchEnd ||
-        timeToSeconds(start) >= timeToSeconds(end) ||
-        timeToSeconds(lunchStart) >= timeToSeconds(lunchEnd)
-    ) {
-        alert("请检查上下班及午休时间");
-        return;
-    }
+  config = {
+    monthlySalary,
+    salaryDays,
+    start,
+    end,
+    lunchStart,
+    lunchEnd,
+    holidays: parseDates($("holidaysInput").value),
+    extraWorkdays: parseDates($("workdaysInput").value)
+  };
 
-    config = {
-        monthlySalary,
-        salaryDays,
-        start,
-        end,
-        lunchStart,
-        lunchEnd,
-        holidays: parseDates($("holidaysInput").value),
-        extraWorkdays: parseDates($("workdaysInput").value)
-    };
-
-    localStorage.setItem(
-        "workEncouragerConfig",
-        JSON.stringify(config)
-    );
-
-    closeSettings();
-    update();
+  localStorage.setItem("workEncouragerConfig", JSON.stringify(config));
+  closeSettings();
+  update();
 }
 
+$("settingsModal").addEventListener("click", event => {
+  if (event.target === $("settingsModal")) closeSettings();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeSettings();
+});
+
 update();
-
-// 每 100 毫秒刷新一次，让工资持续增长
 setInterval(update, 100);
-
 </script>
-
 </body>
 </html>
