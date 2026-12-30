@@ -328,13 +328,14 @@
 
   .stats {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
     margin-top: 16px;
   }
 
   .stat {
-    padding: 16px 14px;
+    min-width: 0;
+    padding: 14px 10px;
     border: 1.5px solid var(--ink);
     border-radius: 17px;
     background: var(--paper-2);
@@ -344,16 +345,16 @@
   .stat-label {
     display: block;
     color: var(--muted);
-    font-size: 12px;
+    font-size: clamp(10px, 1.35vw, 12px);
     font-weight: 800;
     white-space: nowrap;
   }
 
   .stat-value {
     display: block;
-    margin-top: 9px;
+    margin-top: 8px;
     color: var(--ink);
-    font-size: clamp(15px, 4.2vw, 19px);
+    font-size: clamp(13px, 1.8vw, 19px);
     font-weight: 950;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -378,7 +379,7 @@
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 18px;
+    padding: 12px;
     background: rgba(45,42,36,.48);
     backdrop-filter: blur(5px);
   }
@@ -387,70 +388,84 @@
 
   .modal-content {
     width: min(460px, 100%);
-    max-height: 88vh;
-    overflow: auto;
-    padding: 26px;
+    max-height: calc(100dvh - 24px);
+    overflow: hidden;
+    padding: clamp(16px, 3.2vh, 24px);
     border: 1.5px solid var(--ink);
-    border-radius: 24px;
+    border-radius: 22px;
     background: var(--paper-2);
     box-shadow: 10px 10px 0 rgba(45,42,36,.9);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
   }
 
   .modal-head {
+    flex: 0 0 auto;
     display: flex;
     justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 22px;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: clamp(10px, 1.8vh, 18px);
   }
 
   .modal-head h3 {
     margin: 0;
-    font-size: 21px;
+    font-size: clamp(18px, 2.6vh, 21px);
     letter-spacing: -.03em;
   }
 
   .modal-head p {
-    margin: 7px 0 0;
+    margin: 5px 0 0;
     color: var(--muted);
-    font-size: 12px;
-    line-height: 1.6;
+    font-size: 11px;
+    line-height: 1.45;
   }
 
   .close-icon {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     flex: 0 0 auto;
     border: 1.5px solid var(--ink);
     border-radius: 50%;
     color: var(--ink);
-    font-size: 18px;
+    font-size: 17px;
+    line-height: 1;
     cursor: pointer;
     background: #fff;
   }
 
   .form-grid {
+    flex: 0 1 auto;
+    min-height: 0;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    grid-auto-rows: minmax(0, auto);
+    gap: clamp(8px, 1.4vh, 13px);
+    overflow: hidden;
   }
 
-  .form-item { margin-bottom: 14px; }
+  .form-item {
+    min-width: 0;
+    margin-bottom: 0;
+  }
   .form-item.full { grid-column: 1 / -1; }
 
   .form-item label {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 5px;
     color: #5f574a;
-    font-size: 12px;
+    font-size: clamp(11px, 1.55vh, 12px);
     font-weight: 900;
   }
 
   .form-item input,
   .form-item textarea {
     width: 100%;
-    padding: 12px 13px;
+    min-width: 0;
+    padding: clamp(8px, 1.35vh, 11px) 11px;
     border: 1.5px solid #cfc3af;
-    border-radius: 13px;
+    border-radius: 12px;
     outline: none;
     color: var(--ink);
     font: inherit;
@@ -459,9 +474,10 @@
   }
 
   .form-item textarea {
-    min-height: 82px;
-    resize: vertical;
-    line-height: 1.6;
+    height: clamp(44px, 7vh, 72px);
+    min-height: 0;
+    resize: none;
+    line-height: 1.45;
   }
 
   .form-item input:focus,
@@ -471,17 +487,18 @@
   }
 
   .actions {
+    flex: 0 0 auto;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 11px;
-    margin-top: 18px;
+    gap: 10px;
+    margin-top: clamp(10px, 1.8vh, 16px);
   }
 
   .save-btn,
   .close-btn {
-    padding: 14px;
+    padding: clamp(10px, 1.7vh, 13px);
     border: 1.5px solid var(--ink);
-    border-radius: 14px;
+    border-radius: 13px;
     font: inherit;
     font-size: 14px;
     font-weight: 950;
@@ -516,16 +533,41 @@
     .date { max-width: 58%; line-height: 1.5; }
     .salary { font-size: clamp(40px, 12.5vw, 54px); }
     .month-card { padding: 19px; }
-    .stats { grid-template-columns: 1fr; }
-    .stat { display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 14px 16px;
+    .stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
     }
-    .stat-value { margin-top: 0; }
-    .form-grid { grid-template-columns: 1fr; }
-    .modal-content { padding: 22px; }
+    .stat {
+      padding: 11px 7px;
+      border-radius: 14px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .stat-label { font-size: 10px; }
+    .stat-value {
+      margin-top: 6px;
+      font-size: clamp(12px, 3.2vw, 15px);
+    }
+    .form-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .form-item.full { grid-column: 1 / -1; }
+    .modal-content {
+      padding: 17px;
+      border-radius: 20px;
+    }
+    .modal-head { margin-bottom: 11px; }
+    .modal-head p { display: none; }
+    .form-item label { margin-bottom: 4px; }
+    .form-item input,
+    .form-item textarea {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .form-item textarea { height: 46px; }
+    .actions { margin-top: 11px; }
+    .save-btn,
+    .close-btn { padding: 10px; }
   }
 </style>
 </head>
@@ -552,7 +594,7 @@
       <div class="countdown" id="countdown"></div>
 
       <div class="salary-label">今日已赚</div>
-      <div class="salary" id="todaySalary">¥0.0000</div>
+      <div class="salary" id="todaySalary">¥0.00</div>
       <div class="speed" id="speed"></div>
 
       <div class="encourage" id="encourage"></div>
@@ -572,7 +614,7 @@
     <section class="paper-card month-card">
       <div class="month-row">
         <span class="month-title">本月累计</span>
-        <span class="month-money" id="monthSalary">¥0.0000</span>
+        <span class="month-money" id="monthSalary">¥0.00</span>
       </div>
       <p class="month-desc" id="monthDesc"></p>
     </section>
@@ -726,14 +768,17 @@ function formatDuration(seconds) {
   return `${h}小时${m}分${s}秒`;
 }
 
-function money(value, digits = 4) {
-  return "¥" + value.toFixed(digits);
+function money(value, digits = 2) {
+  return "¥" + Number(value || 0).toLocaleString("zh-CN", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits
+  });
 }
 
 function getNextWeekend(now) {
   const day = now.getDay();
   if (day === 6 || day === 0) return "周末快乐";
-  return `还有 ${6 - day} 天`;
+  return `${6 - day} 天`;
 }
 
 function getMonthSalary(now, dailySalary, todaySalary) {
@@ -813,7 +858,7 @@ function update() {
   statusEl.classList.toggle("rest", !workingDay || status === "午休中");
   $("countdown").innerHTML = countdown;
   $("todaySalary").textContent = money(todaySalary);
-  $("speed").textContent = `当前赚钱速度 ${money(secondSalary, 6)} / 秒`;
+  $("speed").textContent = `当前赚钱速度 ${money(secondSalary, 2)} / 秒`;
   $("encourage").textContent = encourage;
 
   const progress = totalSeconds > 0 ? Math.min(100, earnedSeconds / totalSeconds * 100) : 0;
