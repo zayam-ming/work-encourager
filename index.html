@@ -518,6 +518,23 @@
     cursor: pointer;
   }
 
+  .calendar-reset {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px dashed #b8a98f;
+    border-radius: 12px;
+    color: #6d604e;
+    background: #fbf5e8;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .calendar-reset:active {
+    transform: translateY(1px);
+  }
+
   .save-btn {
     color: #fff;
     background: var(--green);
@@ -681,12 +698,12 @@
         <strong class="stat-value" id="daySalary"></strong>
       </div>
       <div class="stat">
-        <span class="stat-label">距离周末</span>
+        <span class="stat-label">距离放假</span>
         <strong class="stat-value" id="weekend"></strong>
       </div>
     </section>
 
-    <p class="footer-note">数据只保存在当前浏览器。节假日、调休和工时可在设置中维护。</p>
+    <p class="footer-note" id="calendarStatus">正在同步节假日数据...</p>
   </main>
 </div>
 
@@ -706,10 +723,6 @@
         <input type="number" id="salaryInput" min="0" step="0.01">
       </div>
       <div class="form-item">
-        <label for="daysInput">月计薪天数</label>
-        <input type="number" id="daysInput" min="1" step="0.01">
-      </div>
-      <div class="form-item">
         <label for="startInput">上班时间</label>
         <input type="time" id="startInput">
       </div>
@@ -726,12 +739,7 @@
         <input type="time" id="lunchEndInput">
       </div>
       <div class="form-item full">
-        <label for="holidaysInput">法定节假日（每行一个 YYYY-MM-DD）</label>
-        <textarea id="holidaysInput" placeholder="例如：2026-10-01"></textarea>
-      </div>
-      <div class="form-item full">
-        <label for="workdaysInput">调休上班日期（每行一个 YYYY-MM-DD）</label>
-        <textarea id="workdaysInput" placeholder="例如：2026-10-10"></textarea>
+        <button type="button" class="calendar-reset" id="syncCalendarBtn">立即同步节假日</button>
       </div>
     </div>
 
@@ -743,26 +751,174 @@
 </div>
 
 <script>
+const officialHolidays2026 = [
+  "2026-01-01", "2026-01-02", "2026-01-03",
+  "2026-02-15", "2026-02-16", "2026-02-17", "2026-02-18",
+  "2026-02-19", "2026-02-20", "2026-02-21", "2026-02-22", "2026-02-23",
+  "2026-04-04", "2026-04-05", "2026-04-06",
+  "2026-05-01", "2026-05-02", "2026-05-03", "2026-05-04", "2026-05-05",
+  "2026-06-19", "2026-06-20", "2026-06-21",
+  "2026-09-25", "2026-09-26", "2026-09-27",
+  "2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04",
+  "2026-10-05", "2026-10-06", "2026-10-07"
+];
+
+const officialExtraWorkdays2026 = [
+  "2026-01-04",
+  "2026-02-14", "2026-02-28",
+  "2026-05-09",
+  "2026-09-20", "2026-10-10"
+];
+
 const defaultConfig = {
   monthlySalary: 7000,
-  salaryDays: 21.75,
   start: "08:30",
   end: "17:30",
-  lunchStart: "12:00",
-  lunchEnd: "13:00",
-  holidays: [],
-  extraWorkdays: []
+  lunchStart: "11:30",
+  lunchEnd: "12:30",
+  holidays: officialHolidays2026,
+  extraWorkdays: officialExtraWorkdays2026,
+  useOfficialCalendar: true,
+  autoSyncCalendar: true,
+  calendarUpdatedAt: ""
 };
+
+const calendarCacheKey = "workEncouragerHolidayCache";
+let calendarCache = {};
+let calendarSyncing = false;
+
+try {
+  calendarCache = JSON.parse(localStorage.getItem(calendarCacheKey) || "{}") || {};
+} catch (e) {
+  calendarCache = {};
+}
 
 let config;
 
 try {
+  const saved = JSON.parse(localStorage.getItem("workEncouragerConfig") || "{}");
   config = {
     ...defaultConfig,
-    ...JSON.parse(localStorage.getItem("workEncouragerConfig") || "{}")
+    ...saved,
+    holidays: Array.isArray(saved.holidays) && saved.holidays.length
+      ? saved.holidays
+      : defaultConfig.holidays,
+    extraWorkdays: Array.isArray(saved.extraWorkdays) && saved.extraWorkdays.length
+      ? saved.extraWorkdays
+      : defaultConfig.extraWorkdays
   };
 } catch (e) {
   config = { ...defaultConfig };
+}
+
+function saveConfig() {
+  localStorage.setItem("workEncouragerConfig", JSON.stringify(config));
+}
+
+function saveCalendarCache() {
+  localStorage.setItem(calendarCacheKey, JSON.stringify(calendarCache));
+}
+
+function applyCalendarData(year, data) {
+  if (!data || !Array.isArray(data.days)) return false;
+
+  const holidays = [];
+  const extraWorkdays = [];
+
+  data.days.forEach(item => {
+    if (!item || !/^\d{4}-\d{2}-\d{2}$/.test(item.date)) return;
+    if (item.isOffDay === true) holidays.push(item.date);
+    if (item.isOffDay === false) extraWorkdays.push(item.date);
+  });
+
+  if (!holidays.length && !extraWorkdays.length) return false;
+
+  calendarCache[String(year)] = {
+    fetchedAt: new Date().toISOString(),
+    holidays: [...new Set(holidays)].sort(),
+    extraWorkdays: [...new Set(extraWorkdays)].sort(),
+    papers: Array.isArray(data.papers) ? data.papers : []
+  };
+  saveCalendarCache();
+
+  const currentYear = new Date().getFullYear();
+  if (Number(year) === currentYear) {
+    config.holidays = calendarCache[String(year)].holidays;
+    config.extraWorkdays = calendarCache[String(year)].extraWorkdays;
+    config.calendarUpdatedAt = new Date().toISOString();
+    saveConfig();
+  }
+
+  return true;
+}
+
+async function fetchYearCalendar(year) {
+  const urls = [
+    `https://cdn.jsdelivr.net/gh/NateScarlet/holiday-cn@master/${year}.json`,
+    `https://fastly.jsdelivr.net/gh/NateScarlet/holiday-cn@master/${year}.json`,
+    `https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/${year}.json`
+  ];
+
+  let lastError;
+  for (const url of urls) {
+    try {
+      const response = await fetch(url, { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (applyCalendarData(year, data)) return true;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError || new Error("节假日数据格式不正确");
+}
+
+function getCachedCalendar(year) {
+  return calendarCache[String(year)] || null;
+}
+
+function mergeCalendarForCurrentYear() {
+  const currentYear = new Date().getFullYear();
+  const cached = getCachedCalendar(currentYear);
+  if (!cached) return false;
+
+  config.holidays = cached.holidays;
+  config.extraWorkdays = cached.extraWorkdays;
+  config.calendarUpdatedAt = cached.fetchedAt;
+  return true;
+}
+
+async function syncCalendar(manual = false) {
+  if (calendarSyncing) return;
+  calendarSyncing = true;
+  const statusEl = $("calendarStatus");
+  if (statusEl) statusEl.textContent = "正在同步国务院节假日数据...";
+
+  const currentYear = new Date().getFullYear();
+  const years = [currentYear, currentYear + 1];
+  const results = await Promise.allSettled(years.map(year => fetchYearCalendar(year)));
+
+  const successCount = results.filter(result => result.status === "fulfilled").length;
+  mergeCalendarForCurrentYear();
+  saveConfig();
+  update();
+
+  calendarSyncing = false;
+
+  if (successCount > 0) {
+    const time = config.calendarUpdatedAt
+      ? new Date(config.calendarUpdatedAt).toLocaleString("zh-CN", { hour12: false })
+      : "";
+    if (statusEl) {
+      statusEl.textContent = `节假日数据已同步${time ? `，最近更新：${time}` : ""}；数据来自 holiday-cn。`;
+    }
+    if (manual) alert("节假日同步成功。");
+  } else {
+    if (statusEl) {
+      statusEl.textContent = "节假日接口暂时不可用，已使用本地缓存或内置数据。";
+    }
+    if (manual) alert("同步失败，已保留当前本地节假日数据。");
+  }
 }
 
 const $ = id => document.getElementById(id);
@@ -827,21 +983,70 @@ function money(value, digits = 2) {
   });
 }
 
-function getNextWeekend(now) {
+function getNextHoliday(now) {
+  const todayKey = dateKey(now);
+  const currentYear = now.getFullYear();
+  const nextYear = currentYear + 1;
+
+  const holidayDates = [
+    ...(config.holidays || []),
+    ...(calendarCache[String(nextYear)]?.holidays || [])
+  ]
+    .filter(date => date > todayKey)
+    .sort();
+
+  if (holidayDates.length) {
+    const nextDate = new Date(`${holidayDates[0]}T00:00:00`);
+    const days = Math.ceil((nextDate - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    return `${days} 天`;
+  }
+
   const day = now.getDay();
   if (day === 6 || day === 0) return "周末快乐";
   return `${6 - day} 天`;
 }
 
-function getMonthSalary(now, dailySalary, todaySalary) {
+function getMonthWorkStats(now) {
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const currentSeconds =
+    now.getHours() * 3600 +
+    now.getMinutes() * 60 +
+    now.getSeconds() +
+    now.getMilliseconds() / 1000;
+
+  let completedWorkSeconds = 0;
+  let totalWorkSeconds = 0;
+  let workdayCount = 0;
   let completedDays = 0;
-  for (let day = 1; day < now.getDate(); day++) {
-    const date = new Date(now.getFullYear(), now.getMonth(), day);
-    if (isWorkday(date)) completedDays++;
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(year, month, day);
+    if (!isWorkday(date)) continue;
+
+    workdayCount++;
+    totalWorkSeconds += getWorkSeconds();
+
+    if (day < now.getDate()) {
+      completedWorkSeconds += getWorkSeconds();
+      completedDays++;
+    } else if (day === now.getDate()) {
+      completedWorkSeconds += getEarnedSeconds(currentSeconds);
+    }
   }
+
   return {
-    total: completedDays * dailySalary + todaySalary,
-    completedDays
+    completedWorkSeconds,
+    totalWorkSeconds,
+    workdayCount,
+    completedDays,
+    hourlySalary: totalWorkSeconds > 0
+      ? Number(config.monthlySalary) / (totalWorkSeconds / 3600)
+      : 0,
+    dailySalary: workdayCount > 0
+      ? Number(config.monthlySalary) / workdayCount
+      : 0
   };
 }
 
@@ -861,10 +1066,11 @@ function update() {
   const lunchStart = timeToSeconds(config.lunchStart);
   const lunchEnd = timeToSeconds(config.lunchEnd);
 
-  const dailySalary = Number(config.monthlySalary) / Number(config.salaryDays);
+  const monthStats = getMonthWorkStats(now);
+  const dailySalary = monthStats.dailySalary;
   const totalSeconds = getWorkSeconds();
-  const secondSalary = totalSeconds > 0 ? dailySalary / totalSeconds : 0;
-  const hourSalary = secondSalary * 3600;
+  const hourSalary = monthStats.hourlySalary;
+  const secondSalary = hourSalary / 3600;
   const workingDay = isWorkday(now);
   const earnedSeconds = workingDay ? getEarnedSeconds(currentSeconds) : 0;
   const todaySalary = earnedSeconds * secondSalary;
@@ -918,23 +1124,24 @@ function update() {
   $("progressBar").style.width = `${progress}%`;
   $("workHours").textContent = `已工作 ${(earnedSeconds / 3600).toFixed(2)} / ${(totalSeconds / 3600).toFixed(2)} 小时`;
 
-  const month = getMonthSalary(now, dailySalary, todaySalary);
-  $("monthSalary").textContent = money(month.total);
-  $("monthDesc").textContent = `本月已完成 ${month.completedDays} 个工作日，加上今日实时收入。`;
+  const monthTotal = monthStats.completedWorkSeconds * secondSalary;
+  $("monthSalary").textContent = money(monthTotal);
+  $("monthDesc").textContent = `本月共 ${monthStats.workdayCount} 个工作日，按实际有效工时计算；已完成 ${monthStats.completedDays} 个完整工作日，今日实时收入 ${money(todaySalary)}。`;
   $("hourSalary").textContent = money(hourSalary, 2);
   $("daySalary").textContent = money(dailySalary, 2);
-  $("weekend").textContent = getNextWeekend(now);
+  $("weekend").textContent = getNextHoliday(now);
 }
 
 function openSettings() {
   $("salaryInput").value = config.monthlySalary;
-  $("daysInput").value = config.salaryDays;
   $("startInput").value = config.start;
   $("endInput").value = config.end;
   $("lunchStartInput").value = config.lunchStart;
   $("lunchEndInput").value = config.lunchEnd;
-  $("holidaysInput").value = config.holidays.join("\n");
-  $("workdaysInput").value = config.extraWorkdays.join("\n");
+
+  $("syncCalendarBtn").onclick = async () => {
+    await syncCalendar(true);
+  };
   $("settingsModal").classList.add("open");
   document.body.classList.add("modal-open");
 }
@@ -944,24 +1151,15 @@ function closeSettings() {
   document.body.classList.remove("modal-open");
 }
 
-function parseDates(value) {
-  return [...new Set(
-    value.split(/[\n,，]+/)
-      .map(item => item.trim())
-      .filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item))
-  )];
-}
-
 function saveSettings() {
   const monthlySalary = Number($("salaryInput").value);
-  const salaryDays = Number($("daysInput").value);
   const start = $("startInput").value;
   const end = $("endInput").value;
   const lunchStart = $("lunchStartInput").value;
   const lunchEnd = $("lunchEndInput").value;
 
-  if (!Number.isFinite(monthlySalary) || monthlySalary < 0 || !Number.isFinite(salaryDays) || salaryDays <= 0) {
-    alert("请输入正确的工资和计薪天数");
+  if (!Number.isFinite(monthlySalary) || monthlySalary < 0) {
+    alert("请输入正确的月工资");
     return;
   }
 
@@ -971,19 +1169,19 @@ function saveSettings() {
   }
 
   config = {
+    ...config,
     monthlySalary,
-    salaryDays,
     start,
     end,
     lunchStart,
     lunchEnd,
-    holidays: parseDates($("holidaysInput").value),
-    extraWorkdays: parseDates($("workdaysInput").value)
+    autoSyncCalendar: true
   };
 
-  localStorage.setItem("workEncouragerConfig", JSON.stringify(config));
+  saveConfig();
   closeSettings();
   update();
+  syncCalendar(false);
 }
 
 $("settingsModal").addEventListener("click", event => {
@@ -994,8 +1192,10 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeSettings();
 });
 
+mergeCalendarForCurrentYear();
 update();
 setInterval(update, 100);
+syncCalendar(false);
 </script>
 </body>
 </html>
